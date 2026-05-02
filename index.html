@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>TOPIK 어휘 고급 · 1일차 · 30 үг</title>
+
+<!-- PWA Meta Tags -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TOPIK 단어">
+<meta name="theme-color" content="#4fd1c5">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+:root{
+  --bg:#080d17;--surf:#0f172a;--surf2:#1a2332;--surf3:#243044;
+  --brd:#1e2d42;--brd2:#2d3f58;
+  --acc:#4fd1c5;--acc2:#34d399;--acc3:#f87171;--acc4:#fbbf24;--acc5:#a78bfa;
+  --txt:#e2eaf4;--muted:#64748b;--muted2:#374151;
+  --r:16px;--r2:11px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--txt);display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surf);border-bottom:1px solid var(--brd);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-size:13px;font-weight:700;color:var(--acc);line-height:1.2}
+.logo span{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:1px}
+.prog-wrap{display:flex;align-items:center;gap:7px}
+.prog-txt{font-size:11px;color:var(--muted)}
+.pbar{width:64px;height:3px;background:var(--surf3);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--acc);border-radius:2px;transition:width .35s}
+
+/* ── TABS ── */
+.tabs{background:var(--surf);border-bottom:1px solid var(--brd);display:flex;padding:0 6px;flex-shrink:0}
+.tab{flex:1;padding:10px 4px;font-size:12px;font-weight:600;color:var(--muted);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:inherit}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* ── STATS ── */
+.stats{display:flex;background:var(--surf2);border-bottom:1px solid var(--brd);flex-shrink:0}
+.st{flex:1;text-align:center;padding:7px 4px;border-right:1px solid var(--brd)}
+.st:last-child{border:none}
+.sn{font-size:16px;font-weight:700}
+.sl{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:hidden;position:relative;min-height:0}
+.pg{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:none}
+.pg.on{display:block}
+
+/* ══════════════════════════════
+   FLASH CARD
+══════════════════════════════ */
+.fc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.fc-num-wrap{display:flex;align-items:center;gap:6px}
+.fc-input{width:50px;padding:5px 6px;font-size:13px;font-weight:600;border:1px solid var(--brd);border-radius:8px;background:var(--surf2);color:var(--acc);font-family:inherit;text-align:center;outline:none;-moz-appearance:textfield}
+.fc-input::-webkit-outer-spin-button,.fc-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.fc-input:focus{border-color:var(--acc)}
+.fc-of{font-size:12px;color:var(--muted)}
+.fc-filters{display:flex;gap:5px;flex-wrap:wrap}
+.fset{font-size:11px;padding:4px 10px;border-radius:12px;border:1px solid var(--brd);background:transparent;color:var(--muted);font-family:inherit;cursor:pointer;transition:all .15s}
+.fset.on{background:var(--surf3);color:var(--txt);border-color:var(--brd2)}
+
+/* 3-D Card */
+.scene{width:100%;perspective:1200px;margin-bottom:14px;touch-action:pan-y}
+.card3d{width:100%;min-height:280px;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);cursor:pointer;border-radius:var(--r)}
+.card3d.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px}
+.front{background:linear-gradient(150deg,#111e36,#0b1320);border-color:#1e3560}
+.back{background:linear-gradient(150deg,#0a1e38,#071220);border-color:#163055;transform:rotateY(180deg);align-items:stretch;padding:18px}
+
+/* Front face */
+.f-cat{font-size:9px;letter-spacing:.14em;color:var(--muted2);text-transform:uppercase;margin-bottom:10px}
+.f-word{font-size:clamp(42px,11vw,64px);font-weight:700;color:#f0f4f8;line-height:1.1;text-align:center;word-break:keep-all}
+.f-pron{font-size:13px;color:var(--muted);margin-top:4px;min-height:18px}
+.f-dots{display:flex;gap:5px;margin-top:16px}
+.fdot{width:5px;height:5px;border-radius:50%;background:#1a2e48}
+.fdot.m{background:var(--acc);transform:scale(1.3)}
+.f-hint{font-size:11px;color:var(--muted2);margin-top:14px;letter-spacing:.04em}
+
+/* Back face */
+.b-orj{font-size:9px;letter-spacing:.16em;color:var(--muted2);text-transform:uppercase;text-align:center;margin-bottom:6px}
+.b-mn{font-size:clamp(18px,5vw,26px);font-weight:700;color:var(--acc);text-align:center;line-height:1.35;margin-bottom:8px}
+.b-hanja{font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px;line-height:1.75}
+.hc{color:#94a3b8;font-size:14px}
+.heq{color:var(--brd2);margin:0 2px}
+.hm{color:#7dd3fc}
+.hsep{color:var(--brd2);margin:0 6px}
+.b-kw{text-align:center;font-size:14px;color:var(--acc);font-weight:600;margin-bottom:8px}
+.b-div{height:1px;background:var(--brd);margin:6px 0 10px}
+.b-lbl{font-size:9px;letter-spacing:.12em;color:var(--muted2);text-transform:uppercase;margin-bottom:5px}
+.b-def{background:#060d1a;border-left:2px solid #1a3a6e;border-radius:0 7px 7px 0;padding:8px 11px;font-size:12px;color:#64748b;line-height:1.75;margin-bottom:10px}
+.b-ex{font-size:12px;color:var(--muted2);line-height:1.85;padding-left:10px;border-left:1px solid var(--brd);margin-bottom:5px}
+
+/* FC Buttons */
+.fc-btns{display:none;gap:10px;width:100%;justify-content:center;margin-bottom:12px}
+.fcb{flex:1;max-width:130px;padding:11px 8px;border-radius:var(--r2);border:none;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .15s}
+.fcb:active{transform:scale(.95)}
+.fcb sub{font-size:10px;opacity:.65;font-weight:400}
+.f-no{background:#2a0f11;color:var(--acc3);border:1px solid #4a1a1a}
+.f-sk{background:var(--surf2);color:var(--muted);border:1px solid var(--brd);max-width:72px}
+.f-ok{background:#082d1a;color:var(--acc2);border:1px solid #1a4a2a}
+
+/* FC Nav */
+.fc-nav{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.nb{padding:8px 16px;border-radius:8px;border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-size:12px;font-family:inherit;cursor:pointer;transition:background .15s}
+.nb:hover{background:var(--surf3)}
+.nb:disabled{opacity:.25;cursor:default}
+
+/* Empty & Done */
+.fc-empty{display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:10px}
+.fc-empty-ico{font-size:48px}
+.fc-empty-txt{font-size:15px;font-weight:600;color:var(--muted)}
+.fc-empty-sub{font-size:12px;color:var(--muted2)}
+.done-box{display:none;flex-direction:column;align-items:center;padding:36px 20px;text-align:center;gap:12px}
+.done-box.on{display:flex}
+.done-ico{font-size:56px}
+.done-t{font-size:20px;font-weight:700;color:var(--acc2)}
+.done-s{font-size:13px;color:var(--muted);line-height:1.6;max-width:300px}
+.done-btn{padding:11px 28px;border-radius:var(--r2);background:var(--acc);border:none;color:#000;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+
+/* ══════════════════════════════
+   MC QUIZ
+══════════════════════════════ */
+.qpbar{width:100%;height:3px;background:var(--surf3);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.qpfill{height:100%;background:var(--acc5);border-radius:2px;transition:width .3s}
+.qbox{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:18px;margin-bottom:12px;text-align:center}
+.qlbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px}
+.qword{font-size:28px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.3;word-break:keep-all}
+.qpos{font-size:12px;color:var(--acc)}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{padding:12px 14px;border-radius:var(--r2);border:1px solid var(--brd);background:var(--surf);color:var(--txt);font-size:13px;font-family:inherit;cursor:pointer;text-align:left;transition:all .15s;line-height:1.4}
+.qopt:hover:not(:disabled){border-color:var(--acc);background:#111e38}
+.qopt.ok{background:#082d1a;border-color:var(--acc2);color:var(--acc2)}
+.qopt.ng{background:#2a0f11;border-color:var(--acc3);color:var(--acc3)}
+.qopt:disabled{cursor:default}
+.qexpl{margin-top:10px;padding:10px 12px;background:var(--surf2);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7;display:none}
+.qexpl.on{display:block}
+.qnext{margin-top:12px;width:100%;padding:11px;border-radius:var(--r2);background:var(--acc);border:none;color:#000;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;display:none}
+.qnext.on{display:block}
+
+/* ══════════════════════════════
+   FILL / TOPIK TEST
+══════════════════════════════ */
+.fill-prow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.fill-ptxt{font-size:12px;color:var(--muted)}
+.fill-sc{font-size:12px;color:var(--acc2);font-weight:600}
+.fill-q{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.fill-meta{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.fill-badge{font-size:14px;font-weight:700;color:#fff;background:var(--surf3);padding:3px 11px;border-radius:16px;border:1px solid var(--brd2)}
+.fill-pos{font-size:10px;color:var(--acc);padding:3px 8px;border-radius:8px;border:1px solid var(--brd);background:var(--surf2)}
+.fill-mn{font-size:11px;color:var(--acc);padding:3px 8px;border-radius:8px;background:#0a2030;display:none}
+.fill-num{font-size:11px;color:var(--muted);margin-left:auto}
+.fill-sent{font-size:14px;line-height:2;color:var(--txt);margin-bottom:14px;word-break:keep-all}
+.blank{display:inline-block;min-width:64px;padding:1px 10px;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:700;border-radius:3px 3px 0 0;transition:all .2s}
+.blank.rev{border-color:var(--acc2);color:var(--acc2);background:#082d1a}
+.fill-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.fch{padding:10px 8px;border-radius:var(--r2);border:1px solid var(--brd);background:var(--surf2);color:var(--txt);font-size:13px;font-family:inherit;cursor:pointer;text-align:center;transition:all .15s;line-height:1.3;word-break:keep-all}
+.fch:hover:not(:disabled){border-color:var(--acc);background:#111e38}
+.fch.ok{background:#082d1a;border-color:var(--acc2);color:var(--acc2);font-weight:600}
+.fch.ng{background:#2a0f11;border-color:var(--acc3);color:var(--acc3)}
+.fch:disabled{cursor:default}
+.fill-hint{font-size:12px;color:var(--muted);padding:8px 11px;background:var(--surf2);border-radius:8px;margin-bottom:8px;line-height:1.65;display:none}
+.fill-hint.on{display:block}
+.fill-navrow{display:flex;gap:8px}
+.btn-hint{flex:1;padding:10px;border-radius:var(--r2);background:var(--surf3);color:var(--txt);border:1px solid var(--brd);font-size:12px;font-family:inherit;cursor:pointer}
+.btn-fnext{flex:1;padding:10px;border-radius:var(--r2);background:var(--acc);color:#000;border:none;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:none}
+
+/* ══════════════════════════════
+   LIST
+══════════════════════════════ */
+.srch{width:100%;padding:9px 14px;font-size:14px;border:1px solid var(--brd);border-radius:var(--r2);background:var(--surf);color:var(--txt);font-family:inherit;margin-bottom:10px;outline:none}
+.srch:focus{border-color:var(--brd2)}
+.frow{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.fb{padding:5px 12px;border-radius:14px;border:1px solid var(--brd);background:transparent;color:var(--muted);font-size:11px;font-family:inherit;cursor:pointer;transition:all .15s}
+.fb.on{background:var(--surf3);color:var(--txt);border-color:var(--acc)}
+.wlist{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
+.wi{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;transition:border-color .15s}
+.wi.known{border-left:3px solid var(--acc2)}
+.wi.unknown{border-left:3px solid var(--acc3)}
+.wi-head{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;cursor:pointer}
+.wi-wc{min-width:88px;flex-shrink:0}
+.wi-word{font-size:16px;font-weight:700;color:#fff;line-height:1.3}
+.wi-pos{font-size:10px;color:var(--acc);margin-top:2px}
+.wi-ic{flex:1}
+.wi-mong{font-size:13px;color:var(--acc);font-weight:600;line-height:1.4}
+.wi-kdef{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.wi-st{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all .15s}
+.wi-st.known{background:#082d1a;border-color:var(--acc2);color:var(--acc2)}
+.wi-st.unknown{background:#2a0f11;border-color:var(--acc3);color:var(--acc3)}
+.wi-body{display:none;padding:0 14px 14px}
+.wi.open .wi-body{display:block}
+.wi-hanja{font-size:11px;color:var(--muted);margin-bottom:10px;padding:6px 10px;background:var(--surf2);border-radius:8px;line-height:1.7}
+.ex-list{display:flex;flex-direction:column;gap:7px}
+.ex-item{background:var(--surf3);border-radius:8px;padding:9px 12px;border-left:2px solid var(--acc4)}
+.ex-num{font-size:10px;color:var(--acc4);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.ex-sent{font-size:12px;color:#c0d4ec;line-height:1.75}
+
+/* PWA Install Banner */
+.install-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--brd);padding:12px 16px;z-index:100;align-items:center;gap:10px}
+.install-banner.show{display:flex}
+.ib-txt{flex:1;font-size:12px;color:var(--muted);line-height:1.4}
+.ib-txt b{color:var(--txt);display:block;font-size:13px;margin-bottom:2px}
+.ib-btn{padding:8px 16px;border-radius:8px;background:var(--acc);color:#000;border:none;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ib-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">TOPIK 어휘 고급 · 1일차<span>30 үг · 명사 · 90 жишээ өгүүлбэр</span></div>
+  <div class="prog-wrap">
+    <span class="prog-txt" id="prog-txt">0/30</span>
+    <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="goTab('card',this)">🃏 Карт</button>
+  <button class="tab" onclick="goTab('quiz',this)">📝 MC тест</button>
+  <button class="tab" onclick="goTab('fill',this)">✍️ TOPIK тест</button>
+  <button class="tab" onclick="goTab('list',this)">📋 Жагсаалт</button>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="st"><div class="sn" style="color:var(--acc)" id="s-all">30</div><div class="sl">Нийт</div></div>
+  <div class="st"><div class="sn" style="color:var(--acc2)" id="s-kn">0</div><div class="sl">Мэдэх</div></div>
+  <div class="st"><div class="sn" style="color:var(--acc3)" id="s-uk">0</div><div class="sl">Мэдэхгүй</div></div>
+  <div class="st"><div class="sn" style="color:var(--acc4)" id="s-pct">0%</div><div class="sl">Явц</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── FLASH CARD ── -->
+  <div class="pg on" id="pg-card">
+    <div class="fc-top">
+      <div class="fc-num-wrap">
+        <input class="fc-input" type="number" id="fc-input" min="1" max="30" value="1" oninput="jumpCard(this.value)">
+        <span class="fc-of" id="fc-of">/ 30</span>
+      </div>
+      <div class="fc-filters">
+        <button class="fset on" onclick="setDeck('all',this)">Бүгд</button>
+        <button class="fset" onclick="setDeck('s1',this)">1-р</button>
+        <button class="fset" onclick="setDeck('s2',this)">2-р</button>
+        <button class="fset" onclick="setDeck('uk',this)">Мэдэхгүй</button>
+      </div>
+    </div>
+
+    <div class="fc-empty" id="fc-empty">
+      <div class="fc-empty-ico">📭</div>
+      <div class="fc-empty-txt" id="fc-empty-txt">Мэдэхгүй үг байхгүй</div>
+      <div class="fc-empty-sub">Карт дээр ✗ тэмдэглэнэ үү</div>
+    </div>
+
+    <div class="scene" id="fc-scene">
+      <div class="card3d" id="fc-card" onclick="flipCard()">
+        <div class="face front">
+          <div class="f-cat">명사 · нэр үг · 1일차</div>
+          <div class="f-word" id="fc-w"></div>
+          <div class="f-pron" id="fc-p"></div>
+          <div class="f-dots"><div class="fdot"></div><div class="fdot m"></div><div class="fdot"></div></div>
+          <div class="f-hint">дарж эргүүлэх</div>
+        </div>
+        <div class="face back">
+          <div class="b-orj">орчуулга</div>
+          <div class="b-mn" id="fc-mn"></div>
+          <div class="b-hanja" id="fc-hj"></div>
+          <div class="b-kw" id="fc-kw"></div>
+          <div class="b-div"></div>
+          <div class="b-lbl">한국어 풀이</div>
+          <div class="b-def" id="fc-def"></div>
+          <div class="b-lbl" style="margin-top:6px">예문</div>
+          <div id="fc-ex"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-btns" id="fc-btns">
+      <button class="fcb f-no" onclick="markFC(false)">✗<sub>Мэдэхгүй</sub></button>
+      <button class="fcb f-sk" onclick="nextFC()">→<sub>Алгасах</sub></button>
+      <button class="fcb f-ok" onclick="markFC(true)">✓<sub>Мэдэх</sub></button>
+    </div>
+
+    <div class="fc-nav">
+      <button class="nb" id="fc-prev" onclick="prevFC()">‹ Өмнөх</button>
+      <button class="nb" onclick="shuffleFC()">⇄ Холих</button>
+      <button class="nb" id="fc-next" onclick="nextFC()">Дараах ›</button>
+    </div>
+
+    <div class="done-box" id="fc-done">
+      <div class="done-ico">🎉</div>
+      <div class="done-t">Дууслаа!</div>
+      <div class="done-s" id="fc-done-s"></div>
+      <button class="done-btn" onclick="restartFC()">Дахин эхлэх</button>
+    </div>
+  </div>
+
+  <!-- ── MC QUIZ ── -->
+  <div class="pg hidden" id="pg-quiz">
+    <div class="qpbar"><div class="qpfill" id="qpf" style="width:0%"></div></div>
+    <div class="qbox" id="qbox">
+      <div class="qlbl">Монгол орчуулгыг сонго</div>
+      <div class="qword" id="q-w"></div>
+      <div class="qpos" id="q-p"></div>
+    </div>
+    <div class="qopts" id="q-opts"></div>
+    <div class="qexpl" id="q-expl"></div>
+    <button class="qnext" id="q-next" onclick="qNext()">Дараах →</button>
+    <div class="done-box" id="q-done">
+      <div class="done-ico">🏆</div>
+      <div class="done-t">MC тест дууслаа!</div>
+      <div class="done-s" id="q-done-s"></div>
+      <button class="done-btn" onclick="startQ()">Дахин тест өгөх</button>
+    </div>
+  </div>
+
+  <!-- ── TOPIK FILL TEST ── -->
+  <div class="pg hidden" id="pg-fill">
+    <div class="fill-prow">
+      <span class="fill-ptxt" id="fill-ptxt">1 / 30</span>
+      <span class="fill-sc" id="fill-sc">✓ 0 / 0</span>
+    </div>
+    <div class="fill-q" id="fill-q">
+      <div class="fill-meta" id="fill-meta"></div>
+      <div class="fill-sent" id="fill-sent"></div>
+      <div class="fill-choices" id="fill-ch"></div>
+      <div class="fill-hint" id="fill-hint"></div>
+      <div class="fill-navrow">
+        <button class="btn-hint" onclick="showHint()">💡 Тайлбар</button>
+        <button class="btn-fnext" id="fill-next" onclick="nextFill()">Дараах →</button>
+      </div>
+    </div>
+    <div class="done-box" id="fill-done">
+      <div class="done-ico">🌟</div>
+      <div class="done-t">TOPIK тест дууслаа!</div>
+      <div class="done-s" id="fill-done-s"></div>
+      <button class="done-btn" onclick="startFill()">Дахин тест өгөх</button>
+    </div>
+  </div>
+
+  <!-- ── LIST ── -->
+  <div class="pg hidden" id="pg-list">
+    <input class="srch" type="text" placeholder="Үг хайх... (예: 가닥, утас, 실의)" oninput="onSrch(this.value)">
+    <div class="frow">
+      <button class="fb on" onclick="listFilt('all',this)">Бүгд (30)</button>
+      <button class="fb" onclick="listFilt('known',this)">Мэдэх</button>
+      <button class="fb" onclick="listFilt('unknown',this)">Мэдэхгүй</button>
+      <button class="fb" onclick="listFilt('new',this)">Шинэ</button>
+      <button class="fb" onclick="listFilt('s1',this)">1-р багц</button>
+      <button class="fb" onclick="listFilt('s2',this)">2-р багц</button>
+    </div>
+    <div class="wlist" id="wlist"></div>
+  </div>
+
+</div>
+
+<!-- PWA Install Banner -->
+<div class="install-banner" id="install-banner">
+  <div class="ib-txt">
+    <b>📱 Утсандаа суулгах</b>
+    Дэлгэцэнд нэмж апп шиг ашиглах
+  </div>
+  <button class="ib-btn" id="install-btn">Суулгах</button>
+  <button class="ib-close" onclick="closeBanner()">×</button>
+</div>
+
+<script>
+const VOCAB=[{"word": "가닥", "pos": "(명사)", "hanja": "股=хувь, 筋=утас", "mongolian": "утас, нэг ширхэг", "usage": "нэг гараа", "korean_def": "가늘고 긴 줄이나 실의 하나하나", "example": "지금은 한 가닥의 희망도 없다.", "set": 1}, {"word": "가상", "pos": "(명사)", "hanja": "假=хуурамч, 想=бодол", "mongolian": "хийсвэр, төсөөлсөн", "usage": "бодит биш зүйл", "korean_def": "실제가 아닌 것을 사실처럼 생각함", "example": "연습을 실전이라고 가상을 해 보는 것이 도움이 될 것이다.", "set": 1}, {"word": "가설", "pos": "(명사)", "hanja": "假=хийсвэр, 說=онол", "mongolian": "таамаглал, онол", "usage": "нотлогдоогүй тайлбар", "korean_def": "추정으로 세운 이론이나 명제", "example": "가설은 실험을 통해 검증하였다.", "set": 1}, {"word": "각광", "pos": "(명사)", "hanja": "脚=хөл, 光=гэрэл", "mongolian": "анхаарал татах, алдаршин гарах", "usage": "нийтийн анхаарал", "korean_def": "많은 사람들의 주목이나 관심을 받는 것", "example": "노인 관련 서비스업은 유망 직종으로 각광을 받고 있다.", "set": 1}, {"word": "각오", "pos": "(명사)", "hanja": "覚=мэдрэх, 悟=ухаарах", "mongolian": "зориг гаргах, бэлэн байх", "usage": "хатуу шийдэл", "korean_def": "어떤 일에 임하여 마음을 굳게 먹음", "example": "그 선수는 이번 시합에 임하는 각오를 밝혔다.", "set": 1}, {"word": "갈등", "pos": "(명사)", "hanja": "葛=ургамал, 藤=мөлхөгч", "mongolian": "зөрчил, зөрчилдөөн", "usage": "харилцааны зөрчил", "korean_def": "서로 다른 생각이나 의견이 충돌하는 상태", "example": "이 드라마는 고부간의 갈등에 관한 얘기를 다루고 있다.", "set": 1}, {"word": "갈피", "pos": "(명사)", "hanja": "頭=толгой, 緒=учир", "mongolian": "чиглэл, замбараа", "usage": "чиг баримжаа", "korean_def": "어떤 일의 방향이나 처리해야 할 순서", "example": "갈피를 못 잡는 정부의 정책이 혼란만 가중시키고 있다.", "set": 1}, {"word": "개발", "pos": "(명사)", "hanja": "開=нээх, 発=гаргах", "mongolian": "хөгжүүлэлт, боловсруулалт", "usage": "шинэ зүйл бүтээх", "korean_def": "새로운 것을 만들거나 유용하게 발전시키는 것", "example": "역사 유적이 많은 이 지역은 개발이 제한되어 있다.", "set": 1}, {"word": "거리낌", "pos": "(명사)", "hanja": "憚=болгоомжлох", "mongolian": "эргэлзэх, хашингийрах", "usage": "ядаргаатай мэдрэмж", "korean_def": "어떤 행동을 하기에 꺼려지거나 어색한 느낌", "example": "불법을 저지른 그는 양심의 거리낌을 느꼈다.", "set": 1}, {"word": "걸림돌", "pos": "(명사)", "hanja": "障=саад, 碍=тотгор", "mongolian": "саад тотгор, бэрхшээл", "usage": "явцыг хориглох зүйл", "korean_def": "일을 진행하는 데 방해가 되는 것", "example": "생각하지 못한 걸림돌로 작업이 지연되었다.", "set": 1}, {"word": "겨를", "pos": "(명사)", "hanja": "余=үлдэгдэл, 暇=чөлөө", "mongolian": "чөлөөт цаг, завшаан", "usage": "зав чөлөө", "korean_def": "어떤 일을 할 만한 여유나 시간", "example": "일거리가 쌓여 잠시도 쉴 겨를이 없다.", "set": 1}, {"word": "격려", "pos": "(명사)", "hanja": "激=дүрэлзэх, 励=хичээх", "mongolian": "урамшуулал, сэдэлт өгөх", "usage": "сэтгэл өргөх үйлдэл", "korean_def": "용기나 의욕을 불러일으킬 만한 말이나 행동", "example": "끊임없이 도전하는 그에게 격려의 박수를 보낸다.", "set": 1}, {"word": "견문", "pos": "(명사)", "hanja": "見=харах, 聞=сонсох", "mongolian": "мэдлэг, туршлага", "usage": "үзэж сонссон зүйл", "korean_def": "보고 들어서 얻은 지식이나 경험", "example": "그는 책을 통해 견문을 쌓아 나갔다.", "set": 1}, {"word": "견본", "pos": "(명사)", "hanja": "見=харах, 本=эх загвар", "mongolian": "дээж, жишээ загвар", "usage": "чанарыг харуулах дээж", "korean_def": "물건의 품질이나 모양을 알 수 있도록 보여 주는 물건", "example": "견본을 확인한 후 물건을 구입했다.", "set": 1}, {"word": "결손", "pos": "(명사)", "hanja": "欠=дутах, 損=хохирол", "mongolian": "алдагдал, дутагдал", "usage": "дутагдалтай байдал", "korean_def": "부족하거나 완전하지 못한 상태", "example": "결손 가정을 위한 복지 대책이 시급하다.", "set": 1}, {"word": "결실", "pos": "(명사)", "hanja": "結=дүгнэх, 実=жимс", "mongolian": "үр дүн, ургац, биелэлт", "usage": "хичээлийн үр дүн", "korean_def": "노력의 결과로 성과가 이루어짐", "example": "꾸준히 노력한 끝에 성공의 결실을 맺었다.", "set": 2}, {"word": "결의", "pos": "(명사)", "hanja": "決=шийдвэр, 意=санаа", "mongolian": "шийдвэр, зориг", "usage": "хатуу шийдэл", "korean_def": "뜻을 굳게 결정함", "example": "노조는 파업 결의를 다지는 집회를 열었다.", "set": 2}, {"word": "결핍", "pos": "(명사)", "hanja": "欠=дутах, 乏=ядмаг", "mongolian": "дутагдал, хомстол", "usage": "хэрэгтэй зүйл байхгүй байх", "korean_def": "있어야 할 것이 없거나 모자라는 것", "example": "그는 영양 결핍으로 결국 입원하고 말았다.", "set": 2}, {"word": "결함", "pos": "(명사)", "hanja": "欠=дутах, 陥=нүх", "mongolian": "гэм, дутагдал, алдаа", "usage": "бүтээгдэхүүний гэм", "korean_def": "잘못된 부분이나 부족한 점", "example": "그의 말은 논리적으로 아무런 결함이 없었다.", "set": 2}, {"word": "경쟁", "pos": "(명사)", "hanja": "競=өрсөлдөх, 争=маргах", "mongolian": "өрсөлдөөн, тэмцэл", "usage": "ялагдах эрэмбэлэлт", "korean_def": "같은 목적에 대하여 서로 이기거나 앞서려고 다툼", "example": "기술력이 높은 기업이 경쟁에서 이긴다.", "set": 2}, {"word": "경향", "pos": "(명사)", "hanja": "傾=хазайх, 向=чиглэл", "mongolian": "хандлага, чиглэл", "usage": "тодорхой чиглэл", "korean_def": "어떤 방향으로 기울어지는 성질이나 추세", "example": "최근 들어 패션의 복고주의 경향이 뚜렷하다.", "set": 2}, {"word": "계기", "pos": "(명사)", "hanja": "契=холболт, 機=боломж", "mongolian": "боломж, учир, шалтгаан", "usage": "явдлын эхлэл", "korean_def": "어떤 일이 일어나게 된 원인이나 기회", "example": "이번 일을 계기로 삼아 더욱 노력해야 한다.", "set": 2}, {"word": "고정관념", "pos": "(명사)", "hanja": "固=хатуу, 定=тогтоох, 観=ажиглалт, 念=санаа", "mongolian": "хэвшмэл ойлголт, хуучирсан үзэл", "usage": "өөрчлөгдөхгүй санаа", "korean_def": "고정되어 변하지 않는 생각이나 관념", "example": "고정관념을 깨트린 사람만이 새로운 발상을 할 수 있다.", "set": 2}, {"word": "고집", "pos": "(명사)", "hanja": "固=хатуу, 執=барих", "mongolian": "зөрүүд, ухрахгүй байх", "usage": "зөрүүд байдал", "korean_def": "자신의 의견이나 생각을 굽히지 않고 주장하는 것", "example": "고집이 센 사람과 일하는 것은 힘든 일이다.", "set": 2}, {"word": "고찰", "pos": "(명사)", "hanja": "考=бодох, 察=ажиглах", "mongolian": "судалгаа, гүнзгий шинжилгээ", "usage": "гүнзгий бодол", "korean_def": "어떤 것에 대해 깊이 생각하고 살펴보는 것", "example": "한국 역사에 대한 고찰은 깊이를 헤아릴 수 없을 정도다.", "set": 2}, {"word": "고충", "pos": "(명사)", "hanja": "苦=зовлон, 衷=дотоод сэтгэл", "mongolian": "бэрхшээл, гомдол, зовлон", "usage": "хүнд нөхцөл", "korean_def": "괴롭고 힘든 상황이나 사정", "example": "관청은 국민의 고충에 귀를 기울여야 한다.", "set": 2}, {"word": "곤경", "pos": "(명사)", "hanja": "困=бэрхшээл, 境=нөхцөл", "mongolian": "хүнд байдал, гай зовлон", "usage": "хүнд нөхцөл байдал", "korean_def": "어렵고 곤란한 처지나 형편", "example": "곤경에 처한 친구를 돕는 것은 당연하다.", "set": 2}, {"word": "공로", "pos": "(명사)", "hanja": "功=гавьяа, 労=хөдөлмөр", "mongolian": "гавьяа, хувь нэмэр", "usage": "үр бүтээлтэй ажил", "korean_def": "어떤 일을 위해 노력한 결과로 이룬 공헌이나 업적", "example": "문화 발전과 대중화에 높은 공로를 세웠다.", "set": 2}, {"word": "공모①", "pos": "(명사)", "hanja": "公=нийтийн, 募=цуглуулах", "mongolian": "нийтэд зарлан авах, уралдаан", "usage": "нийтийн уралдаан", "korean_def": "작품·아이디어 등을 일반에게 공개하여 모집함", "example": "그의 소설 작품은 신춘문예 공모에 입선하였다.", "set": 2}, {"word": "공모②", "pos": "(명사)", "hanja": "共=хамтдаа, 謀=хуйвалдаан", "mongolian": "хуйвалдаан, нийлж хуйвалдах", "usage": "нуугдмал муу зорилго", "korean_def": "여러 사람이 나쁜 일을 함께 꾸밈", "example": "그는 공모 혐의로 결국 체포되었다.", "set": 2}];
+const SENTS={"가닥": ["지금은 한 가닥의 희망도 없다.", "정부가 방송에 관한 규제를 완화하는 방향으로 가닥을 잡았다.", "그 실 한 가닥이 사건 해결의 실마리가 되었다."], "가상": ["연습을 실전이라고 가상을 해 보는 것이 도움이 될 것이다.", "가상 화면으로 운전을 체험할 수 있는 프로그램이 개발되었다.", "가상 현실 기술이 의료 분야에서도 활용되기 시작했다."], "가설": ["가설은 실험을 통해 검증하였다.", "그가 학계에 제시한 가설은 20년 만에 증명되었다.", "연구자는 새로운 가설을 세워 실험 설계를 시작하였다."], "각광": ["노인 관련 서비스업은 유망 직종으로 각광을 받고 있다.", "우리 회사의 제품이 해외 시장에서 각광을 받기 시작했다.", "친환경 에너지가 차세대 산업으로 각광받고 있다."], "각오": ["그 선수는 이번 시합에 임하는 각오를 밝혔다.", "상대편의 기술과 조직력에 대한 얘기를 듣고 각오를 단단히 했다.", "어렵더라도 끝까지 해내겠다는 각오로 도전에 임했다."], "갈등": ["이 드라마는 고부간의 갈등에 관한 얘기를 다루고 있다.", "조직 생활을 하다보면 갈등을 일으키는 사람들이 있기 마련이다.", "두 회사 간의 갈등이 법원 소송으로 이어졌다."], "갈피": ["갈피를 못 잡는 정부의 정책이 혼란만 가중시키고 있다.", "어떻게 대처해야 할지 갈피를 잡을 수가 없었다.", "너무 많은 정보에 갈피를 잡기가 어려웠다."], "개발": ["역사 유적이 많은 이 지역은 개발이 제한되어 있다.", "인류는 미래를 위해서 대체 에너지 개발에 힘써야 한다.", "신제품 개발에 3년간의 연구 기간이 소요되었다."], "거리낌": ["불법을 저지른 그는 양심의 거리낌을 느꼈다.", "그는 마음에 조금의 거리낌도 없이 당당하게 말했다.", "남의 물건을 쓰는 데 거리낌이 없는 사람은 가까이하기 힘들다."], "걸림돌": ["생각하지 못한 걸림돌로 작업이 지연되었다.", "낡은 사고방식은 회사의 발전에 걸림돌이 된다.", "언어 장벽이 국제 교류의 걸림돌이 되고 있다."], "겨를": ["일거리가 쌓여 잠시도 쉴 겨를이 없다.", "도착 후 숨 돌릴 겨를도 없이 바로 일을 시작했다.", "아이 둘을 키우다 보니 잠시 앉아 쉴 겨를도 없다."], "격려": ["끊임없이 도전하는 그에게 격려의 박수를 보낸다.", "금메달을 딴 선수들에게 격려를 아끼지 않았다.", "선생님의 격려 한마디가 학생에게 큰 힘이 되었다."], "견문": ["그는 책을 통해 견문을 쌓아 나갔다.", "여행은 견문을 넓힐 수 있는 좋은 기회이다.", "다양한 사람을 만나면서 그의 견문은 더욱 넓어졌다."], "견본": ["견본을 확인한 후 물건을 구입했다.", "진열대에는 몇 개의 견본들이 전시되어 있었다.", "계약 전에 먼저 견본을 받아 품질을 확인하였다."], "결손": ["결손 가정을 위한 복지 대책이 시급하다.", "원자재 값 폭등으로 커다란 결손을 보게 되었다.", "회사의 재무 결손이 연속으로 발생하자 구조조정이 불가피해졌다."], "결실": ["꾸준히 노력한 끝에 성공의 결실을 맺었다.", "농부의 땀방울이 모여 풍성한 결실을 거둘 수 있었다.", "수년간의 연구가 드디어 결실을 맺어 신약 개발에 성공하였다."], "결의": ["노조는 파업 결의를 다지는 집회를 열었다.", "선수는 결의에 찬 목소리로 각오를 밝혔다.", "회의에서 새 사업 추진을 결의하고 전원이 서명하였다."], "결핍": ["그는 영양 결핍으로 결국 입원하고 말았다.", "아이의 주의력 결핍이 학습 능력의 저하를 가져 온다.", "수면 결핍 상태가 지속되면 면역 기능이 떨어질 수 있다."], "결함": ["그의 말은 논리적으로 아무런 결함이 없었다.", "붕괴 사고의 원인은 건물의 구조적 결함이었다.", "이 제품에 결함이 발견되어 전량 리콜 조치가 내려졌다."], "경쟁": ["기술력이 높은 기업이 경쟁에서 이긴다.", "100대 1의 치열한 경쟁을 뚫고 입사에 성공하였다.", "글로벌 시장에서의 경쟁이 나날이 치열해지고 있다."], "경향": ["최근 들어 패션의 복고주의 경향이 뚜렷하다.", "청소년들은 연예인들을 모방하려는 경향이 강하다.", "요즘 소비자들은 친환경 제품을 선호하는 경향이 있다."], "계기": ["이번 일을 계기로 삼아 더욱 노력해야 한다.", "이번 회의가 양측의 교류를 활성화시키는 계기가 되었다.", "그 사고가 계기가 되어 안전 규정이 크게 강화되었다."], "고정관념": ["고정관념을 깨트린 사람만이 새로운 발상을 할 수 있다.", "남녀의 사회적인 역할에 대한 고정관념이 여전히 존재한다.", "기존의 고정관념에서 벗어나야 창의적인 해결책을 찾을 수 있다."], "고집": ["고집이 센 사람과 일하는 것은 힘든 일이다.", "그는 자기 의견만을 내세우며 고집을 부렸다.", "상황에 따라 고집을 꺾을 줄 아는 것도 지혜이다."], "고찰": ["한국 역사에 대한 고찰은 깊이를 헤아릴 수 없을 정도다.", "문화에 대한 고찰 없이 인간의 삶을 이해하는 것은 불가능하다.", "이 논문은 교육 정책의 문제점을 심층적으로 고찰하고 있다."], "고충": ["관청은 국민의 고충에 귀를 기울여야 한다.", "새로운 일에 대한 고충을 동료에게 털어놓았다.", "1인 자영업자들의 고충을 해소하기 위한 지원책이 마련되었다."], "곤경": ["곤경에 처한 친구를 돕는 것은 당연하다.", "그는 어떠한 곤경에도 굴하지 않고 극복해 나갔다.", "경제적 곤경에 빠진 가정을 위한 긴급 지원이 필요하다."], "공로": ["그녀는 문화 발전과 대중화에 높은 공로를 세웠다.", "그는 세계 평화에 기여한 공로로 노벨상을 수상하였다.", "회사 발전에 기여한 직원들의 공로를 공식적으로 인정하였다."], "공모①": ["그의 소설 작품은 신춘문예 공모에 입선하였다.", "우리 회사의 새 제품 이름을 공모를 통해서 결정하려고 한다.", "정부는 청년 창업 아이디어 공모를 통해 우수작을 선정하였다."], "공모②": ["그는 공모 혐의로 결국 체포되었다.", "경찰은 두 사람의 공모 여부를 조사하고 있다.", "세 명이 공모하여 은행 강도를 시도하다 경찰에 붙잡혔다."]};
+const FILL_RAW=[{"w": "가닥", "p": "(명사)", "cat": "noun", "m": "утас, нэг ширхэг", "k": "가늘고 긴 줄이나 실의 하나하나", "s": "지금은 한 가닥의 희망도 없다.", "n": 1, "d": ["겨를", "갈피", "결실"]}, {"w": "가닥", "p": "(명사)", "cat": "noun", "m": "утас, нэг ширхэг", "k": "가늘고 긴 줄이나 실의 하나하나", "s": "정부가 방송에 관한 규제를 완화하는 방향으로 가닥을 잡았다.", "n": 2, "d": ["겨를", "갈피", "결실"]}, {"w": "가닥", "p": "(명사)", "cat": "noun", "m": "утас, нэг ширхэг", "k": "가늘고 긴 줄이나 실의 하나하나", "s": "그 실 한 가닥이 사건 해결의 실마리가 되었다.", "n": 3, "d": ["겨를", "갈피", "결실"]}, {"w": "가상", "p": "(명사)", "cat": "noun", "m": "хийсвэр, төсөөлсөн", "k": "실제가 아닌 것을 사실처럼 생각함", "s": "연습을 실전이라고 가상을 해 보는 것이 도움이 될 것이다.", "n": 1, "d": ["가설", "계기", "고찰"]}, {"w": "가상", "p": "(명사)", "cat": "noun", "m": "хийсвэр, төсөөлсөн", "k": "실제가 아닌 것을 사실처럼 생각함", "s": "가상 화면으로 운전을 체험할 수 있는 프로그램이 개발되었다.", "n": 2, "d": ["가설", "계기", "고찰"]}, {"w": "가상", "p": "(명사)", "cat": "noun", "m": "хийсвэр, төсөөлсөн", "k": "실제가 아닌 것을 사실처럼 생각함", "s": "가상 현실 기술이 의료 분야에서도 활용되기 시작했다.", "n": 3, "d": ["가설", "계기", "고찰"]}, {"w": "가설", "p": "(명사)", "cat": "noun", "m": "таамаглал, онол", "k": "추정으로 세운 이론이나 명제", "s": "가설은 실험을 통해 검증하였다.", "n": 1, "d": ["가상", "경향", "계기"]}, {"w": "가설", "p": "(명사)", "cat": "noun", "m": "таамаглал, онол", "k": "추정으로 세운 이론이나 명제", "s": "그가 학계에 제시한 가설은 20년 만에 증명되었다.", "n": 2, "d": ["가상", "경향", "계기"]}, {"w": "가설", "p": "(명사)", "cat": "noun", "m": "таамаглал, онол", "k": "추정으로 세운 이론이나 명제", "s": "연구자는 새로운 가설을 세워 실험 설계를 시작하였다.", "n": 3, "d": ["가상", "경향", "계기"]}, {"w": "각광", "p": "(명사)", "cat": "noun", "m": "анхаарал татах, алдаршин гарах", "k": "많은 사람들의 주목이나 관심을 받는 것", "s": "노인 관련 서비스업은 유망 직종으로 각광을 받고 있다.", "n": 1, "d": ["결의", "격려", "경쟁"]}, {"w": "각광", "p": "(명사)", "cat": "noun", "m": "анхаарал татах, алдаршин гарах", "k": "많은 사람들의 주목이나 관심을 받는 것", "s": "우리 회사의 제품이 해외 시장에서 각광을 받기 시작했다.", "n": 2, "d": ["결의", "격려", "경쟁"]}, {"w": "각광", "p": "(명사)", "cat": "noun", "m": "анхаарал татах, алдаршин гарах", "k": "많은 사람들의 주목이나 관심을 받는 것", "s": "친환경 에너지가 차세대 산업으로 각광받고 있다.", "n": 3, "d": ["결의", "격려", "경쟁"]}, {"w": "각오", "p": "(명사)", "cat": "noun", "m": "зориг гаргах, бэлэн байх", "k": "어떤 일에 임하여 마음을 굳게 먹음", "s": "그 선수는 이번 시합에 임하는 각오를 밝혔다.", "n": 1, "d": ["결의", "갈등", "고집"]}, {"w": "각오", "p": "(명사)", "cat": "noun", "m": "зориг гаргах, бэлэн байх", "k": "어떤 일에 임하여 마음을 굳게 먹음", "s": "상대편의 기술과 조직력에 대한 얘기를 듣고 각오를 단단히 했다.", "n": 2, "d": ["결의", "갈등", "고집"]}, {"w": "각오", "p": "(명사)", "cat": "noun", "m": "зориг гаргах, бэлэн байх", "k": "어떤 일에 임하여 마음을 굳게 먹음", "s": "어렵더라도 끝까지 해내겠다는 각오로 도전에 임했다.", "n": 3, "d": ["결의", "갈등", "고집"]}, {"w": "갈등", "p": "(명사)", "cat": "noun", "m": "зөрчил, зөрчилдөөн", "k": "서로 다른 생각이나 의견이 충돌하는 상태", "s": "이 드라마는 고부간의 갈등에 관한 얘기를 다루고 있다.", "n": 1, "d": ["각오", "경쟁", "고충"]}, {"w": "갈등", "p": "(명사)", "cat": "noun", "m": "зөрчил, зөрчилдөөн", "k": "서로 다른 생각이나 의견이 충돌하는 상태", "s": "조직 생활을 하다보면 갈등을 일으키는 사람들이 있기 마련이다.", "n": 2, "d": ["각오", "경쟁", "고충"]}, {"w": "갈등", "p": "(명사)", "cat": "noun", "m": "зөрчил, зөрчилдөөн", "k": "서로 다른 생각이나 의견이 충돌하는 상태", "s": "두 회사 간의 갈등이 법원 소송으로 이어졌다.", "n": 3, "d": ["각오", "경쟁", "고충"]}, {"w": "갈피", "p": "(명사)", "cat": "noun", "m": "чиглэл, замбараа", "k": "어떤 일의 방향이나 처리해야 할 순서", "s": "갈피를 못 잡는 정부의 정책이 혼란만 가중시키고 있다.", "n": 1, "d": ["가닥", "경향", "걸림돌"]}, {"w": "갈피", "p": "(명사)", "cat": "noun", "m": "чиглэл, замбараа", "k": "어떤 일의 방향이나 처리해야 할 순서", "s": "어떻게 대처해야 할지 갈피를 잡을 수가 없었다.", "n": 2, "d": ["가닥", "경향", "걸림돌"]}, {"w": "갈피", "p": "(명사)", "cat": "noun", "m": "чиглэл, замбараа", "k": "어떤 일의 방향이나 처리해야 할 순서", "s": "너무 많은 정보에 갈피를 잡기가 어려웠다.", "n": 3, "d": ["가닥", "경향", "걸림돌"]}, {"w": "개발", "p": "(명사)", "cat": "noun", "m": "хөгжүүлэлт, боловсруулалт", "k": "새로운 것을 만들거나 유용하게 발전시키는 것", "s": "역사 유적이 많은 이 지역은 개발이 제한되어 있다.", "n": 1, "d": ["고찰", "견문", "경쟁"]}, {"w": "개발", "p": "(명사)", "cat": "noun", "m": "хөгжүүлэлт, боловсруулалт", "k": "새로운 것을 만들거나 유용하게 발전시키는 것", "s": "인류는 미래를 위해서 대체 에너지 개발에 힘써야 한다.", "n": 2, "d": ["고찰", "견문", "경쟁"]}, {"w": "개발", "p": "(명사)", "cat": "noun", "m": "хөгжүүлэлт, боловсруулалт", "k": "새로운 것을 만들거나 유용하게 발전시키는 것", "s": "신제품 개발에 3년간의 연구 기간이 소요되었다.", "n": 3, "d": ["고찰", "견문", "경쟁"]}, {"w": "거리낌", "p": "(명사)", "cat": "noun", "m": "эргэлзэх, хашингийрах", "k": "어떤 행동을 하기에 꺼려지거나 어색한 느낌", "s": "불법을 저지른 그는 양심의 거리낌을 느꼈다.", "n": 1, "d": ["겨를", "고충", "갈등"]}, {"w": "거리낌", "p": "(명사)", "cat": "noun", "m": "эргэлзэх, хашингийрах", "k": "어떤 행동을 하기에 꺼려지거나 어색한 느낌", "s": "그는 마음에 조금의 거리낌도 없이 당당하게 말했다.", "n": 2, "d": ["겨를", "고충", "갈등"]}, {"w": "거리낌", "p": "(명사)", "cat": "noun", "m": "эргэлзэх, хашингийрах", "k": "어떤 행동을 하기에 꺼려지거나 어색한 느낌", "s": "남의 물건을 쓰는 데 거리낌이 없는 사람은 가까이하기 힘들다.", "n": 3, "d": ["겨를", "고충", "갈등"]}, {"w": "걸림돌", "p": "(명사)", "cat": "noun", "m": "саад тотгор, бэрхшээл", "k": "일을 진행하는 데 방해가 되는 것", "s": "생각하지 못한 걸림돌로 작업이 지연되었다.", "n": 1, "d": ["갈피", "갈등", "고충"]}, {"w": "걸림돌", "p": "(명사)", "cat": "noun", "m": "саад тотгор, бэрхшээл", "k": "일을 진행하는 데 방해가 되는 것", "s": "낡은 사고방식은 회사의 발전에 걸림돌이 된다.", "n": 2, "d": ["갈피", "갈등", "고충"]}, {"w": "걸림돌", "p": "(명사)", "cat": "noun", "m": "саад тотгор, бэрхшээл", "k": "일을 진행하는 데 방해가 되는 것", "s": "언어 장벽이 국제 교류의 걸림돌이 되고 있다.", "n": 3, "d": ["갈피", "갈등", "고충"]}, {"w": "겨를", "p": "(명사)", "cat": "noun", "m": "чөлөөт цаг, завшаан", "k": "어떤 일을 할 만한 여유나 시간", "s": "일거리가 쌓여 잠시도 쉴 겨를이 없다.", "n": 1, "d": ["가닥", "거리낌", "격려"]}, {"w": "겨를", "p": "(명사)", "cat": "noun", "m": "чөлөөт цаг, завшаан", "k": "어떤 일을 할 만한 여유나 시간", "s": "도착 후 숨 돌릴 겨를도 없이 바로 일을 시작했다.", "n": 2, "d": ["가닥", "거리낌", "격려"]}, {"w": "겨를", "p": "(명사)", "cat": "noun", "m": "чөлөөт цаг, завшаан", "k": "어떤 일을 할 만한 여유나 시간", "s": "아이 둘을 키우다 보니 잠시 앉아 쉴 겨를도 없다.", "n": 3, "d": ["가닥", "거리낌", "격려"]}, {"w": "격려", "p": "(명사)", "cat": "noun", "m": "урамшуулал, сэдэлт өгөх", "k": "용기나 의욕을 불러일으킬 만한 말이나 행동", "s": "끊임없이 도전하는 그에게 격려의 박수를 보낸다.", "n": 1, "d": ["결의", "계기", "공로"]}, {"w": "격려", "p": "(명사)", "cat": "noun", "m": "урамшуулал, сэдэлт өгөх", "k": "용기나 의욕을 불러일으킬 만한 말이나 행동", "s": "금메달을 딴 선수들에게 격려를 아끼지 않았다.", "n": 2, "d": ["결의", "계기", "공로"]}, {"w": "격려", "p": "(명사)", "cat": "noun", "m": "урамшуулал, сэдэлт өгөх", "k": "용기나 의욕을 불러일으킬 만한 말이나 행동", "s": "선생님의 격려 한마디가 학생에게 큰 힘이 되었다.", "n": 3, "d": ["결의", "계기", "공로"]}, {"w": "견문", "p": "(명사)", "cat": "noun", "m": "мэдлэг, туршлага", "k": "보고 들어서 얻은 지식이나 경험", "s": "그는 책을 통해 견문을 쌓아 나갔다.", "n": 1, "d": ["개발", "견본", "경향"]}, {"w": "견문", "p": "(명사)", "cat": "noun", "m": "мэдлэг, туршлага", "k": "보고 들어서 얻은 지식이나 경험", "s": "여행은 견문을 넓힐 수 있는 좋은 기회이다.", "n": 2, "d": ["개발", "견본", "경향"]}, {"w": "견문", "p": "(명사)", "cat": "noun", "m": "мэдлэг, туршлага", "k": "보고 들어서 얻은 지식이나 경험", "s": "다양한 사람을 만나면서 그의 견문은 더욱 넓어졌다.", "n": 3, "d": ["개발", "견본", "경향"]}, {"w": "견본", "p": "(명사)", "cat": "noun", "m": "дээж, жишээ загвар", "k": "물건의 품질이나 모양을 알 수 있도록 보여 주는 물건", "s": "견본을 확인한 후 물건을 구입했다.", "n": 1, "d": ["견문", "결손", "가닥"]}, {"w": "견본", "p": "(명사)", "cat": "noun", "m": "дээж, жишээ загвар", "k": "물건의 품질이나 모양을 알 수 있도록 보여 주는 물건", "s": "진열대에는 몇 개의 견본들이 전시되어 있었다.", "n": 2, "d": ["견문", "결손", "가닥"]}, {"w": "견본", "p": "(명사)", "cat": "noun", "m": "дээж, жишээ загвар", "k": "물건의 품질이나 모양을 알 수 있도록 보여 주는 물건", "s": "계약 전에 먼저 견본을 받아 품질을 확인하였다.", "n": 3, "d": ["견문", "결손", "가닥"]}, {"w": "결손", "p": "(명사)", "cat": "noun", "m": "алдагдал, дутагдал", "k": "부족하거나 완전하지 못한 상태", "s": "결손 가정을 위한 복지 대책이 시급하다.", "n": 1, "d": ["결핍", "결함", "결실"]}, {"w": "결손", "p": "(명사)", "cat": "noun", "m": "алдагдал, дутагдал", "k": "부족하거나 완전하지 못한 상태", "s": "원자재 값 폭등으로 커다란 결손을 보게 되었다.", "n": 2, "d": ["결핍", "결함", "결실"]}, {"w": "결손", "p": "(명사)", "cat": "noun", "m": "алдагдал, дутагдал", "k": "부족하거나 완전하지 못한 상태", "s": "회사의 재무 결손이 연속으로 발생하자 구조조정이 불가피해졌다.", "n": 3, "d": ["결핍", "결함", "결실"]}, {"w": "결실", "p": "(명사)", "cat": "noun", "m": "үр дүн, ургац, биелэлт", "k": "노력의 결과로 성과가 이루어짐", "s": "꾸준히 노력한 끝에 성공의 결실을 맺었다.", "n": 1, "d": ["결손", "결의", "경쟁"]}, {"w": "결실", "p": "(명사)", "cat": "noun", "m": "үр дүн, ургац, биелэлт", "k": "노력의 결과로 성과가 이루어짐", "s": "농부의 땀방울이 모여 풍성한 결실을 거둘 수 있었다.", "n": 2, "d": ["결손", "결의", "경쟁"]}, {"w": "결실", "p": "(명사)", "cat": "noun", "m": "үр дүн, ургац, биелэлт", "k": "노력의 결과로 성과가 이루어짐", "s": "수년간의 연구가 드디어 결실을 맺어 신약 개발에 성공하였다.", "n": 3, "d": ["결손", "결의", "경쟁"]}, {"w": "결의", "p": "(명사)", "cat": "noun", "m": "шийдвэр, зориг", "k": "뜻을 굳게 결정함", "s": "노조는 파업 결의를 다지는 집회를 열었다.", "n": 1, "d": ["각오", "결핍", "격려"]}, {"w": "결의", "p": "(명사)", "cat": "noun", "m": "шийдвэр, зориг", "k": "뜻을 굳게 결정함", "s": "선수는 결의에 찬 목소리로 각오를 밝혔다.", "n": 2, "d": ["각오", "결핍", "격려"]}, {"w": "결의", "p": "(명사)", "cat": "noun", "m": "шийдвэр, зориг", "k": "뜻을 굳게 결정함", "s": "회의에서 새 사업 추진을 결의하고 전원이 서명하였다.", "n": 3, "d": ["각오", "결핍", "격려"]}, {"w": "결핍", "p": "(명사)", "cat": "noun", "m": "дутагдал, хомстол", "k": "있어야 할 것이 없거나 모자라는 것", "s": "그는 영양 결핍으로 결국 입원하고 말았다.", "n": 1, "d": ["결손", "결함", "경향"]}, {"w": "결핍", "p": "(명사)", "cat": "noun", "m": "дутагдал, хомстол", "k": "있어야 할 것이 없거나 모자라는 것", "s": "아이의 주의력 결핍이 학습 능력의 저하를 가져 온다.", "n": 2, "d": ["결손", "결함", "경향"]}, {"w": "결핍", "p": "(명사)", "cat": "noun", "m": "дутагдал, хомстол", "k": "있어야 할 것이 없거나 모자라는 것", "s": "수면 결핍 상태가 지속되면 면역 기능이 떨어질 수 있다.", "n": 3, "d": ["결손", "결함", "경향"]}, {"w": "결함", "p": "(명사)", "cat": "noun", "m": "гэм, дутагдал, алдаа", "k": "잘못된 부분이나 부족한 점", "s": "그의 말은 논리적으로 아무런 결함이 없었다.", "n": 1, "d": ["결핍", "결손", "고충"]}, {"w": "결함", "p": "(명사)", "cat": "noun", "m": "гэм, дутагдал, алдаа", "k": "잘못된 부분이나 부족한 점", "s": "붕괴 사고의 원인은 건물의 구조적 결함이었다.", "n": 2, "d": ["결핍", "결손", "고충"]}, {"w": "결함", "p": "(명사)", "cat": "noun", "m": "гэм, дутагдал, алдаа", "k": "잘못된 부분이나 부족한 점", "s": "이 제품에 결함이 발견되어 전량 리콜 조치가 내려졌다.", "n": 3, "d": ["결핍", "결손", "고충"]}, {"w": "경쟁", "p": "(명사)", "cat": "noun", "m": "өрсөлдөөн, тэмцэл", "k": "같은 목적에 대하여 서로 이기거나 앞서려고 다툼", "s": "기술력이 높은 기업이 경쟁에서 이긴다.", "n": 1, "d": ["갈등", "견문", "개발"]}, {"w": "경쟁", "p": "(명사)", "cat": "noun", "m": "өрсөлдөөн, тэмцэл", "k": "같은 목적에 대하여 서로 이기거나 앞서려고 다툼", "s": "100대 1의 치열한 경쟁을 뚫고 입사에 성공하였다.", "n": 2, "d": ["갈등", "견문", "개발"]}, {"w": "경쟁", "p": "(명사)", "cat": "noun", "m": "өрсөлдөөн, тэмцэл", "k": "같은 목적에 대하여 서로 이기거나 앞서려고 다툼", "s": "글로벌 시장에서의 경쟁이 나날이 치열해지고 있다.", "n": 3, "d": ["갈등", "견문", "개발"]}, {"w": "경향", "p": "(명사)", "cat": "noun", "m": "хандлага, чиглэл", "k": "어떤 방향으로 기울어지는 성질이나 추세", "s": "최근 들어 패션의 복고주의 경향이 뚜렷하다.", "n": 1, "d": ["결핍", "계기", "고집"]}, {"w": "경향", "p": "(명사)", "cat": "noun", "m": "хандлага, чиглэл", "k": "어떤 방향으로 기울어지는 성질이나 추세", "s": "청소년들은 연예인들을 모방하려는 경향이 강하다.", "n": 2, "d": ["결핍", "계기", "고집"]}, {"w": "경향", "p": "(명사)", "cat": "noun", "m": "хандлага, чиглэл", "k": "어떤 방향으로 기울어지는 성질이나 추세", "s": "요즘 소비자들은 친환경 제품을 선호하는 경향이 있다.", "n": 3, "d": ["결핍", "계기", "고집"]}, {"w": "계기", "p": "(명사)", "cat": "noun", "m": "боломж, учир, шалтгаан", "k": "어떤 일이 일어나게 된 원인이나 기회", "s": "이번 일을 계기로 삼아 더욱 노력해야 한다.", "n": 1, "d": ["각광", "격려", "경향"]}, {"w": "계기", "p": "(명사)", "cat": "noun", "m": "боломж, учир, шалтгаан", "k": "어떤 일이 일어나게 된 원인이나 기회", "s": "이번 회의가 양측의 교류를 활성화시키는 계기가 되었다.", "n": 2, "d": ["각광", "격려", "경향"]}, {"w": "계기", "p": "(명사)", "cat": "noun", "m": "боломж, учир, шалтгаан", "k": "어떤 일이 일어나게 된 원인이나 기회", "s": "그 사고가 계기가 되어 안전 규정이 크게 강화되었다.", "n": 3, "d": ["각광", "격려", "경향"]}, {"w": "고정관념", "p": "(명사)", "cat": "noun", "m": "хэвшмэл ойлголт, хуучирсан үзэл", "k": "고정되어 변하지 않는 생각이나 관념", "s": "고정관념을 깨트린 사람만이 새로운 발상을 할 수 있다.", "n": 1, "d": ["각오", "고집", "갈등"]}, {"w": "고정관념", "p": "(명사)", "cat": "noun", "m": "хэвшмэл ойлголт, хуучирсан үзэл", "k": "고정되어 변하지 않는 생각이나 관념", "s": "남녀의 사회적인 역할에 대한 고정관념이 여전히 존재한다.", "n": 2, "d": ["각오", "고집", "갈등"]}, {"w": "고정관념", "p": "(명사)", "cat": "noun", "m": "хэвшмэл ойлголт, хуучирсан үзэл", "k": "고정되어 변하지 않는 생각이나 관념", "s": "기존의 고정관념에서 벗어나야 창의적인 해결책을 찾을 수 있다.", "n": 3, "d": ["각오", "고집", "갈등"]}, {"w": "고집", "p": "(명사)", "cat": "noun", "m": "зөрүүд, ухрахгүй байх", "k": "자신의 의견이나 생각을 굽히지 않고 주장하는 것", "s": "고집이 센 사람과 일하는 것은 힘든 일이다.", "n": 1, "d": ["각오", "고정관념", "결의"]}, {"w": "고집", "p": "(명사)", "cat": "noun", "m": "зөрүүд, ухрахгүй байх", "k": "자신의 의견이나 생각을 굽히지 않고 주장하는 것", "s": "그는 자기 의견만을 내세우며 고집을 부렸다.", "n": 2, "d": ["각오", "고정관념", "결의"]}, {"w": "고집", "p": "(명사)", "cat": "noun", "m": "зөрүүд, ухрахгүй байх", "k": "자신의 의견이나 생각을 굽히지 않고 주장하는 것", "s": "상황에 따라 고집을 꺾을 줄 아는 것도 지혜이다.", "n": 3, "d": ["각오", "고정관념", "결의"]}, {"w": "고찰", "p": "(명사)", "cat": "noun", "m": "судалгаа, гүнзгий шинжилгээ", "k": "어떤 것에 대해 깊이 생각하고 살펴보는 것", "s": "한국 역사에 대한 고찰은 깊이를 헤아릴 수 없을 정도다.", "n": 1, "d": ["견문", "개발", "결의"]}, {"w": "고찰", "p": "(명사)", "cat": "noun", "m": "судалгаа, гүнзгий шинжилгээ", "k": "어떤 것에 대해 깊이 생각하고 살펴보는 것", "s": "문화에 대한 고찰 없이 인간의 삶을 이해하는 것은 불가능하다.", "n": 2, "d": ["견문", "개발", "결의"]}, {"w": "고찰", "p": "(명사)", "cat": "noun", "m": "судалгаа, гүнзгий шинжилгээ", "k": "어떤 것에 대해 깊이 생각하고 살펴보는 것", "s": "이 논문은 교육 정책의 문제점을 심층적으로 고찰하고 있다.", "n": 3, "d": ["견문", "개발", "결의"]}, {"w": "고충", "p": "(명사)", "cat": "noun", "m": "бэрхшээл, гомдол, зовлон", "k": "괴롭고 힘든 상황이나 사정", "s": "관청은 국민의 고충에 귀를 기울여야 한다.", "n": 1, "d": ["갈등", "결손", "곤경"]}, {"w": "고충", "p": "(명사)", "cat": "noun", "m": "бэрхшээл, гомдол, зовлон", "k": "괴롭고 힘든 상황이나 사정", "s": "새로운 일에 대한 고충을 동료에게 털어놓았다.", "n": 2, "d": ["갈등", "결손", "곤경"]}, {"w": "고충", "p": "(명사)", "cat": "noun", "m": "бэрхшээл, гомдол, зовлон", "k": "괴롭고 힘든 상황이나 사정", "s": "1인 자영업자들의 고충을 해소하기 위한 지원책이 마련되었다.", "n": 3, "d": ["갈등", "결손", "곤경"]}, {"w": "곤경", "p": "(명사)", "cat": "noun", "m": "хүнд байдал, гай зовлон", "k": "어렵고 곤란한 처지나 형편", "s": "곤경에 처한 친구를 돕는 것은 당연하다.", "n": 1, "d": ["고충", "갈등", "결핍"]}, {"w": "곤경", "p": "(명사)", "cat": "noun", "m": "хүнд байдал, гай зовлон", "k": "어렵고 곤란한 처지나 형편", "s": "그는 어떠한 곤경에도 굴하지 않고 극복해 나갔다.", "n": 2, "d": ["고충", "갈등", "결핍"]}, {"w": "곤경", "p": "(명사)", "cat": "noun", "m": "хүнд байдал, гай зовлон", "k": "어렵고 곤란한 처지나 형편", "s": "경제적 곤경에 빠진 가정을 위한 긴급 지원이 필요하다.", "n": 3, "d": ["고충", "갈등", "결핍"]}, {"w": "공로", "p": "(명사)", "cat": "noun", "m": "гавьяа, хувь нэмэр", "k": "어떤 일을 위해 노력한 결과로 이룬 공헌이나 업적", "s": "그녀는 문화 발전과 대중화에 높은 공로를 세웠다.", "n": 1, "d": ["격려", "결의", "각광"]}, {"w": "공로", "p": "(명사)", "cat": "noun", "m": "гавьяа, хувь нэмэр", "k": "어떤 일을 위해 노력한 결과로 이룬 공헌이나 업적", "s": "그는 세계 평화에 기여한 공로로 노벨상을 수상하였다.", "n": 2, "d": ["격려", "결의", "각광"]}, {"w": "공로", "p": "(명사)", "cat": "noun", "m": "гавьяа, хувь нэмэр", "k": "어떤 일을 위해 노력한 결과로 이룬 공헌이나 업적", "s": "회사 발전에 기여한 직원들의 공로를 공식적으로 인정하였다.", "n": 3, "d": ["격려", "결의", "각광"]}, {"w": "공모①", "p": "(명사)", "cat": "noun", "m": "нийтэд зарлан авах, уралдаан", "k": "작품·아이디어 등을 일반에게 공개하여 모집함", "s": "그의 소설 작품은 신춘문예 공모에 입선하였다.", "n": 1, "d": ["공로", "각광", "견본"]}, {"w": "공모①", "p": "(명사)", "cat": "noun", "m": "нийтэд зарлан авах, уралдаан", "k": "작품·아이디어 등을 일반에게 공개하여 모집함", "s": "우리 회사의 새 제품 이름을 공모를 통해서 결정하려고 한다.", "n": 2, "d": ["공로", "각광", "견본"]}, {"w": "공모①", "p": "(명사)", "cat": "noun", "m": "нийтэд зарлан авах, уралдаан", "k": "작품·아이디어 등을 일반에게 공개하여 모집함", "s": "정부는 청년 창업 아이디어 공모를 통해 우수작을 선정하였다.", "n": 3, "d": ["공로", "각광", "견본"]}, {"w": "공모②", "p": "(명사)", "cat": "noun", "m": "хуйвалдаан, нийлж хуйвалдах", "k": "여러 사람이 나쁜 일을 함께 꾸밈", "s": "그는 공모 혐의로 결국 체포되었다.", "n": 1, "d": ["갈등", "각오", "경쟁"]}, {"w": "공모②", "p": "(명사)", "cat": "noun", "m": "хуйвалдаан, нийлж хуйвалдах", "k": "여러 사람이 나쁜 일을 함께 꾸밈", "s": "경찰은 두 사람의 공모 여부를 조사하고 있다.", "n": 2, "d": ["갈등", "각오", "경쟁"]}, {"w": "공모②", "p": "(명사)", "cat": "noun", "m": "хуйвалдаан, нийлж хуйвалдах", "k": "여러 사람이 나쁜 일을 함께 꾸밈", "s": "세 명이 공모하여 은행 강도를 시도하다 경찰에 붙잡혔다.", "n": 3, "d": ["갈등", "각오", "경쟁"]}];
+
+// ── LocalStorage-с статус унших ──
+let status = {};
+try {
+  const saved = localStorage.getItem('topik_status_d1');
+  if (saved) status = JSON.parse(saved);
+} catch(e) { status = {}; }
+
+function saveStatus() {
+  try { localStorage.setItem('topik_status_d1', JSON.stringify(status)); } catch(e) {}
+}
+
+let deck=[...VOCAB], fcIdx=0, fcFlipped=false;
+let qDeck=[], qIdx=0, qScore=0, qAns=false;
+let fillDeck=[], fillIdx=0, fillCorrect=0, fillAns=false;
+let lFilt='all', lSearch='';
+
+// ── UTILS ──
+function gst(w){return status[w]||'new';}
+function sst(w,s){status[w]=s;saveStatus();updStats();}
+function shuf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function updStats(){
+  const kn=Object.values(status).filter(v=>v==='known').length;
+  const uk=Object.values(status).filter(v=>v==='unknown').length;
+  document.getElementById('s-kn').textContent=kn;
+  document.getElementById('s-uk').textContent=uk;
+  document.getElementById('s-pct').textContent=Math.round(kn/VOCAB.length*100)+'%';
+  const rev=kn+uk;
+  document.getElementById('prog-txt').textContent=rev+'/'+VOCAB.length;
+  document.getElementById('pfill').style.width=(rev/VOCAB.length*100)+'%';
+}
+function escR(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
+// ── TABS ──
+function goTab(t,el){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  ['card','quiz','fill','list'].forEach(id=>{
+    const p=document.getElementById('pg-'+id);
+    p.classList.toggle('on',id===t);
+    p.classList.toggle('hidden',id!==t);
+  });
+  if(t==='quiz') startQ();
+  if(t==='fill') startFill();
+  if(t==='list') renderList();
+}
+
+// ══════════════════════════════════
+// FLASH CARD
+// ══════════════════════════════════
+function buildHanja(hanja){
+  const d=document.getElementById('fc-hj');d.innerHTML='';
+  if(!hanja) return;
+  const pairs=hanja.split(',').map(s=>s.trim());
+  pairs.forEach((pair,i)=>{
+    if(i>0){const sep=document.createElement('span');sep.className='hsep';sep.textContent='·';d.appendChild(sep);}
+    const parts=pair.split('=');
+    if(parts.length===2){
+      const sp=document.createElement('span');
+      sp.innerHTML='<span class="hc">'+parts[0].trim()+'</span><span class="heq">=</span><span class="hm">'+parts[1].trim()+'</span>';
+      d.appendChild(sp);
+    } else {
+      const sp=document.createElement('span');sp.textContent=pair;d.appendChild(sp);
+    }
+  });
+}
+
+function showFC(){
+  const emEl=document.getElementById('fc-empty');
+  const scEl=document.getElementById('fc-scene');
+  const btEl=document.getElementById('fc-btns');
+  document.getElementById('fc-done').classList.remove('on');
+
+  if(!deck.length){
+    emEl.style.display='flex'; scEl.style.display='none'; btEl.style.display='none';
+    document.getElementById('fc-of').textContent='/ 0';
+    document.getElementById('fc-input').max=0; document.getElementById('fc-input').value='';
+    return;
+  }
+  emEl.style.display='none'; scEl.style.display=''; 
+  if(fcIdx>=deck.length){showFCDone();return;}
+
+  const v=deck[fcIdx];
+  fcFlipped=false;
+  document.getElementById('fc-card').classList.remove('flip');
+  document.getElementById('fc-w').textContent=v.word;
+  document.getElementById('fc-p').textContent=v.pos||'';
+  document.getElementById('fc-mn').textContent=v.mongolian;
+  document.getElementById('fc-kw').textContent=v.word+(v.pos?' '+v.pos:'');
+  document.getElementById('fc-def').textContent=v.korean_def;
+  buildHanja(v.hanja);
+
+  const exDiv=document.getElementById('fc-ex');exDiv.innerHTML='';
+  const sents=SENTS[v.word]||[v.example];
+  sents.forEach(s=>{const d=document.createElement('div');d.className='b-ex';d.textContent=s;exDiv.appendChild(d);});
+
+  document.getElementById('fc-of').textContent='/ '+deck.length;
+  document.getElementById('fc-input').max=deck.length;
+  document.getElementById('fc-input').value=fcIdx+1;
+  btEl.style.display='none';
+  document.getElementById('fc-prev').disabled=fcIdx===0;
+  document.getElementById('fc-next').disabled=fcIdx===deck.length-1;
+  document.querySelector('.face.back').scrollTop=0;
+}
+
+function flipCard(){
+  fcFlipped=!fcFlipped;
+  document.getElementById('fc-card').classList.toggle('flip',fcFlipped);
+  if(fcFlipped) document.getElementById('fc-btns').style.display='flex';
+}
+function markFC(ok){sst(deck[fcIdx].word,ok?'known':'unknown');nextFC();}
+function nextFC(){if(fcIdx<deck.length-1){fcIdx++;showFC();}else showFCDone();}
+function prevFC(){if(fcIdx>0){fcIdx--;showFC();}}
+function shuffleFC(){deck=shuf(deck);fcIdx=0;showFC();}
+function showFCDone(){
+  const kn=Object.values(status).filter(v=>v==='known').length;
+  document.getElementById('fc-done-s').textContent=VOCAB.length+'개 중 '+kn+'개를 알고 있습니다 ('+Math.round(kn/VOCAB.length*100)+'%). 모르는 단어를 더 복습하세요!';
+  document.getElementById('fc-done').classList.add('on');
+  document.getElementById('fc-scene').style.display='none';
+  document.getElementById('fc-btns').style.display='none';
+}
+function restartFC(){deck=[...VOCAB];fcIdx=0;document.getElementById('fc-scene').style.display='';showFC();}
+function setDeck(f,btn){
+  document.querySelectorAll('.fset').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(f==='all') deck=[...VOCAB];
+  else if(f==='s1') deck=VOCAB.filter(v=>v.set===1);
+  else if(f==='s2') deck=VOCAB.filter(v=>v.set===2);
+  else if(f==='uk') deck=VOCAB.filter(v=>gst(v.word)==='unknown');
+  fcIdx=0; document.getElementById('fc-scene').style.display=''; showFC();
+}
+function jumpCard(val){
+  const n=parseInt(val);
+  if(isNaN(n)||n<1||n>deck.length) return;
+  fcIdx=n-1;
+  document.getElementById('fc-card').classList.remove('flip');
+  fcFlipped=false;
+  document.getElementById('fc-btns').style.display='none';
+  showFC();
+}
+
+// Swipe
+let tx0=0,ty0=0;
+document.getElementById('fc-scene').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;},{passive:true});
+document.getElementById('fc-scene').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>45){dx<0?nextFC():prevFC();}
+},{passive:true});
+
+// ══════════════════════════════════
+// MC QUIZ
+// ══════════════════════════════════
+function startQ(){
+  qDeck=shuf([...VOCAB]);qIdx=0;qScore=0;qAns=false;
+  document.getElementById('q-done').classList.remove('on');
+  document.getElementById('qbox').style.display='';
+  document.getElementById('q-opts').style.display='';
+  showQ();
+}
+function showQ(){
+  if(qIdx>=qDeck.length){
+    document.getElementById('qbox').style.display='none';
+    document.getElementById('q-opts').style.display='none';
+    document.getElementById('q-next').classList.remove('on');
+    document.getElementById('q-expl').classList.remove('on');
+    const pct=Math.round(qScore/qDeck.length*100);
+    document.getElementById('q-done-s').textContent=qDeck.length+'개 중 '+qScore+'개 정답 ('+pct+'%) — '+(pct>=80?'🌟 탁월해요!':pct>=60?'👍 잘했어요!':'💪 더 연습해봐요!');
+    document.getElementById('q-done').classList.add('on');
+    return;
+  }
+  qAns=false;
+  document.getElementById('qpf').style.width=(qIdx/qDeck.length*100)+'%';
+  const c=qDeck[qIdx];
+  document.getElementById('q-w').textContent=c.word;
+  document.getElementById('q-p').textContent=c.pos;
+  document.getElementById('q-expl').classList.remove('on');
+  document.getElementById('q-next').classList.remove('on');
+  const pool=shuf(VOCAB.filter(v=>v.word!==c.word)).slice(0,3);
+  const opts=shuf([...pool,c]);
+  document.getElementById('q-opts').innerHTML=opts.map(o=>`<button class="qopt" onclick="ansQ('${encodeURIComponent(o.word)}','${encodeURIComponent(c.word)}',this)">${o.mongolian}</button>`).join('');
+}
+function ansQ(ch64,co64,el){
+  if(qAns)return; qAns=true;
+  const ch=decodeURIComponent(ch64),co=decodeURIComponent(co64);
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const cv=VOCAB.find(v=>v.word===co);
+  if(ch===co){el.classList.add('ok');qScore++;sst(co,'known');}
+  else{el.classList.add('ng');sst(co,'unknown');document.querySelectorAll('.qopt').forEach(b=>{if(b.textContent.trim()===cv.mongolian)b.classList.add('ok');});}
+  document.getElementById('q-expl').innerHTML='<b>'+cv.word+'</b> '+cv.pos+' — '+cv.korean_def+'<br><i style="color:var(--muted)">'+cv.example+'</i>';
+  document.getElementById('q-expl').classList.add('on');
+  document.getElementById('q-next').classList.add('on');
+}
+function qNext(){qIdx++;showQ();}
+
+// ══════════════════════════════════
+// FILL / TOPIK TEST
+// ══════════════════════════════════
+function startFill(){
+  fillDeck=shuf([...FILL_RAW]).slice(0,30);
+  fillIdx=0;fillCorrect=0;fillAns=false;
+  document.getElementById('fill-done').classList.remove('on');
+  document.getElementById('fill-q').style.display='';
+  showFill();
+}
+function findBlank(word,sent){
+  let stem=word;
+  if(word.endsWith('하다')) stem=word.slice(0,-2);
+  else if(word.endsWith('되다')) stem=word.slice(0,-2);
+  else if(word.endsWith('다')&&word.length>2) stem=word.slice(0,-1);
+  const reg=new RegExp(escR(stem)+'[가-힣]*');
+  const m=sent.match(reg);
+  if(m&&m[0].length>=stem.length&&m[0].length<=word.length+8)
+    return{form:m[0],html:sent.replace(reg,'<span class="blank" id="bl">______</span>')};
+  const bi=sent.indexOf(word);
+  if(bi>=0){
+    let ei=bi+word.length;
+    while(ei<sent.length&&/[가-힣]/.test(sent[ei])&&ei-bi<word.length+6)ei++;
+    return{form:sent.slice(bi,ei),html:sent.slice(0,bi)+'<span class="blank" id="bl">______</span>'+sent.slice(ei)};
+  }
+  return{form:word,html:'<span class="blank" id="bl">______</span> — '+sent};
+}
+function showFill(){
+  if(fillIdx>=fillDeck.length){
+    document.getElementById('fill-q').style.display='none';
+    const pct=Math.round(fillCorrect/fillDeck.length*100);
+    document.getElementById('fill-done-s').textContent=fillDeck.length+'개 중 '+fillCorrect+'개 정답 ('+pct+'%) — '+(pct>=80?'🌟 훌륭해요!':pct>=60?'👍 잘했어요!':'💪 더 연습하세요!');
+    document.getElementById('fill-done').classList.add('on');
+    return;
+  }
+  fillAns=false;
+  const item=fillDeck[fillIdx];
+  document.getElementById('fill-ptxt').textContent=(fillIdx+1)+' / '+fillDeck.length;
+  document.getElementById('fill-sc').textContent='✓ '+fillCorrect+' / '+fillIdx;
+  document.getElementById('fill-next').style.display='none';
+  document.getElementById('fill-hint').classList.remove('on');
+  document.getElementById('fill-meta').innerHTML=
+    '<span class="fill-badge">'+item.p+'</span>'+
+    '<span class="fill-pos">명사류 중 선택</span>'+
+    '<span class="fill-num">예문 '+item.n+'/3</span>';
+  const {form,html}=findBlank(item.w,item.s);
+  document.getElementById('fill-q').dataset.form=form;
+  document.getElementById('fill-sent').innerHTML=html;
+  document.getElementById('fill-hint').innerHTML='💡 뜻: <b>'+item.k+'</b><br>🇲🇳 '+item.m;
+  const opts=shuf([item.w,...item.d.slice(0,3)]);
+  document.getElementById('fill-ch').innerHTML=opts.map(o=>`<button class="fch" onclick="ansFill('${encodeURIComponent(o)}','${encodeURIComponent(item.w)}',this)">${o}</button>`).join('');
+}
+function ansFill(ch64,co64,el){
+  if(fillAns)return; fillAns=true;
+  const ch=decodeURIComponent(ch64),co=decodeURIComponent(co64);
+  document.querySelectorAll('.fch').forEach(b=>b.disabled=true);
+  const bl=document.getElementById('bl');
+  const form=document.getElementById('fill-q').dataset.form||co;
+  if(ch===co){el.classList.add('ok');fillCorrect++;sst(co,'known');}
+  else{el.classList.add('ng');sst(co,'unknown');document.querySelectorAll('.fch').forEach(b=>{if(b.textContent===co)b.classList.add('ok');});}
+  if(bl){bl.textContent=form;bl.classList.add('rev');}
+  document.getElementById('fill-hint').classList.add('on');
+  document.getElementById('fill-next').style.display='block';
+  fillIdx++;
+  document.getElementById('fill-sc').textContent='✓ '+fillCorrect+' / '+fillIdx;
+  setTimeout(()=>{const fb=document.getElementById('fill-hint');if(fb)fb.scrollIntoView({behavior:'smooth',block:'nearest'});},80);
+}
+function showHint(){document.getElementById('fill-hint').classList.add('on');}
+function nextFill(){showFill();}
+
+// ══════════════════════════════════
+// LIST
+// ══════════════════════════════════
+function onSrch(v){lSearch=v.toLowerCase().trim();renderList();}
+function listFilt(f,btn){
+  lFilt=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  renderList();
+}
+function renderList(){
+  let items=[...VOCAB];
+  if(lFilt==='known') items=items.filter(v=>gst(v.word)==='known');
+  else if(lFilt==='unknown') items=items.filter(v=>gst(v.word)==='unknown');
+  else if(lFilt==='new') items=items.filter(v=>gst(v.word)==='new');
+  else if(lFilt==='s1') items=items.filter(v=>v.set===1);
+  else if(lFilt==='s2') items=items.filter(v=>v.set===2);
+  if(lSearch) items=items.filter(v=>
+    v.word.includes(lSearch)||v.mongolian.toLowerCase().includes(lSearch)||
+    v.korean_def.includes(lSearch)||(v.example||'').includes(lSearch));
+
+  const wl=document.getElementById('wlist');
+  if(!items.length){wl.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted)">Тохирох үг олдсонгүй</div>';return;}
+  wl.innerHTML=items.map(v=>{
+    const s=gst(v.word);
+    const cls=s==='known'?'known':s==='unknown'?'unknown':'';
+    const ico=s==='known'?'✓':s==='unknown'?'✗':'';
+    const sents=SENTS[v.word]||[v.example];
+    const exHtml=sents.map((sent,i)=>`<div class="ex-item"><div class="ex-num">${i+1}번째 예문</div><div class="ex-sent">${sent}</div></div>`).join('');
+    const sid='wi_'+v.word.replace(/[^ㄱ-힣a-z0-9①②]/gi,'_');
+    return`<div class="wi ${cls}" id="${sid}">
+      <div class="wi-head" onclick="toggleWI('${sid}')">
+        <div class="wi-wc"><div class="wi-word">${v.word}</div><div class="wi-pos">${v.pos}</div></div>
+        <div class="wi-ic"><div class="wi-mong">${v.mongolian}</div><div class="wi-kdef">${v.korean_def}</div></div>
+        <div class="wi-st ${cls}" onclick="event.stopPropagation();cycleWI('${encodeURIComponent(v.word)}',this)">${ico}</div>
+      </div>
+      <div class="wi-body">
+        <div class="wi-hanja">📖 ${v.hanja}</div>
+        <div class="ex-list">${exHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleWI(id){
+  const wi=document.getElementById(id);const was=wi.classList.contains('open');
+  document.querySelectorAll('.wi.open').forEach(w=>w.classList.remove('open'));
+  if(!was)wi.classList.add('open');
+}
+function cycleWI(w64,el){
+  const w=decodeURIComponent(w64);const s=gst(w);
+  const nx=s==='new'?'known':s==='known'?'unknown':'new';
+  sst(w,nx);
+  const cls=nx==='known'?'known':nx==='unknown'?'unknown':'';
+  el.className='wi-st '+(cls||'');el.textContent=nx==='known'?'✓':nx==='unknown'?'✗':'';
+  el.closest('.wi').className='wi '+(cls||'');
+}
+
+// ══════════════════════════════════
+// PWA: Service Worker + Install
+// ══════════════════════════════════
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // iOS биш бол banner харуулах
+  if (!/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+function closeBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+  try { localStorage.setItem('topik_banner_closed', '1'); } catch(e) {}
+}
+
+// Banner-г урьд хаасан бол дахин харуулахгүй
+try {
+  if (localStorage.getItem('topik_banner_closed')) {
+    document.getElementById('install-banner').classList.remove('show');
+  }
+} catch(e) {}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+});
+
+// INIT
+updStats();
+showFC();
+</script>
+</body>
+</html>
